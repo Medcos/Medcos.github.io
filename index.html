@@ -90,8 +90,19 @@
         #mobile-menu { display: none; }
         #mobile-menu.open { display: block; }
 
-        /* Testimonial placeholder dashed border */
-        .testimonial-placeholder { border: 1.5px dashed #cbd5e1; }
+        /* Approach quote (stands in for testimonials until the first one arrives) */
+        .approach-quote { position: relative; max-width: 48rem; margin: 0 auto; padding: 2.5rem 2rem 2rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+        .approach-quote blockquote { font-size: 1.25rem; line-height: 1.7; color: #1e293b; font-style: italic; }
+        .approach-quote figcaption { margin-top: 1.25rem; font-size: .875rem; font-weight: 600; color: #0f766e; }
+        .approach-quote figcaption span { display: block; font-weight: 400; color: #64748b; }
+
+        /* Project thumbnails */
+        .project-thumb { flex: none; width: 4.5rem; height: 2.75rem; border-radius: .375rem; object-fit: cover; object-position: top left; border: 1px solid #e2e8f0; background: #f1f5f9; }
+        .project-media { display: block; position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: .75rem; border: 1px solid #e2e8f0; background: #f1f5f9; margin-bottom: 1.5rem; }
+        .project-media img, .project-media video { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; }
+        a.project-media img { transition: transform .3s ease; }
+        a.project-media:hover img { transform: scale(1.02); }
+        .project-media-hint { position: absolute; right: .75rem; bottom: .75rem; padding: .35rem .7rem; border-radius: 9999px; background: rgba(15,23,42,.8); color: #fff; font-size: .75rem; font-weight: 600; }
 
         /* Anchor links land below the sticky nav; smooth scroll only if the user allows motion */
         html { scroll-padding-top: 5rem; }
@@ -315,6 +326,9 @@
                             <!-- Links -->
                             <div class="flex gap-3 mb-6" id="detail-links"></div>
 
+                            <!-- Preview (screenshot or video) -->
+                            <div id="detail-media"></div>
+
                             <!-- Detail Content Grid -->
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
                                 <div>
@@ -363,14 +377,14 @@
             </div>
         </section>
 
-        <!-- TESTIMONIALS SECTION — hidden until real client feedback exists.
-             To publish it: remove the "hidden" class below and replace the placeholders in renderTestimonials(). -->
-        <section id="testimonials" class="hidden py-20 bg-slate-50 border-t border-slate-200">
+        <!-- TESTIMONIALS SECTION — shows an approach quote until the first real client testimonial.
+             To switch to testimonials: edit content.*.testimonials and renderTestimonials(). -->
+        <section id="testimonials" class="py-20 bg-slate-50 border-t border-slate-200">
             <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                <h2 id="testimonials-title" class="text-3xl font-bold text-slate-900">Client Testimonials</h2>
-                <p id="testimonials-sub" class="mt-4 text-slate-600 max-w-2xl mx-auto mb-12">Testimonials will appear here as new missions are completed.</p>
+                <h2 id="testimonials-title" class="text-3xl font-bold text-slate-900">My Approach</h2>
+                <p id="testimonials-sub" class="mt-4 text-slate-600 max-w-2xl mx-auto mb-12">Client testimonials will appear here as missions are completed.</p>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="testimonials-grid">
+                <div id="testimonials-grid">
                     <!-- Injected via JS -->
                 </div>
             </div>
@@ -503,12 +517,13 @@
                         { icon: 'ph-layout', color: 'teal', title: 'No-Code / Low-Code', desc: 'AppSheet, Apps Script, Streamlit' }
                     ]
                 },
-                projects: { badge: "Interactive Portfolio", title: "Flagship Projects", sub: "Real, publicly deployed systems inspired by donor-financed electrification programs in West Africa — data anonymized throughout.", lbl_obj: "The Challenge", lbl_stack: "Tech Stack", lbl_res: "Key Results", lbl_act: "Approach & Impact", demo: "Live Demo", code: "View Code", production: "In Production" },
+                projects: { badge: "Interactive Portfolio", title: "Flagship Projects", sub: "Real, publicly deployed systems inspired by donor-financed electrification programs in West Africa — data anonymized throughout.", lbl_obj: "The Challenge", lbl_stack: "Tech Stack", lbl_res: "Key Results", lbl_act: "Approach & Impact", demo: "Live Demo", video: "Watch Demo", code: "View Code", production: "In Production", preview: "Open live demo", previewAlt: "Screenshot of the {title} demo", videoAlt: "Video walkthrough of {title}" },
                 exp: { title: "Professional Journey" },
                 certs: { label: "Certifications", items: ["RNCP Level 7 Data Scientist — CentraleSupélec / OpenClassrooms", "Building AI Agents and Agentic Workflows — IBM"] },
                 testimonials: {
-                    title: "Client Testimonials", sub: "Testimonials will appear here as new missions are completed.",
-                    placeholder_title: "Coming soon", placeholder_desc: "This space is reserved for feedback from upcoming missions."
+                    title: "My Approach", sub: "Client testimonials will appear here as missions are completed.",
+                    quote: "Ten years on electrification worksites taught me one thing: a model is only as good as the field report behind it. I build tools that site teams trust — because they can see why a prediction was made — and actually use, week after week.",
+                    author: "Médico DIOMANDE", role: "Energy Data Scientist · 10+ years in electrification engineering"
                 },
                 contact: {
                     title: "Let's Work Together", sub: "Tell me about your project, or book a call directly.",
@@ -525,15 +540,15 @@
                 ],
                 projects_data: [
                     {
-                        id: 'maintenance', title: 'Predictive Maintenance for Industrial Machines', tag: 'Energy · Machine Learning', icon: 'ph-gauge', banner: 'from-teal-700 to-teal-900',
-                        obj: 'A two-level classification system predicting whether an industrial machine will fail and, if so, which of three failure modes (heat dissipation, power, overstrain) is the root cause — so maintenance teams act on the right fix instead of guessing. Built on a public benchmark dataset.',
+                        id: 'maintenance', title: 'Predictive Maintenance for Electrical Grid Equipment', tag: 'Energy · Machine Learning', icon: 'ph-gauge', banner: 'from-teal-700 to-teal-900', thumb: 'images/projects/maintenance.webp',
+                        obj: 'A two-level classification system predicting whether a piece of equipment will fail and, if so, which of three failure modes (heat dissipation, power, overstrain) is the root cause — so maintenance teams act on the right fix instead of guessing. Built on a public benchmark dataset.',
                         actions: ['Gradient Boosting tuned for the business trade-off between recall and precision, not raw accuracy.', 'SHAP interpretability on every prediction — each failure mode has its own physical signature.', 'Deployed as a 3-page Streamlit dashboard the maintenance team can query directly.'],
                         stats: [ {value:'0.98', label:'AUC-ROC, failure prediction'}, {value:'0.94–1.00', label:'F1-score per root-cause mode'}, {value:'3', label:'failure modes predicted, with per-mode thresholds'} ],
                         stack: ['Python', 'Scikit-learn', 'SHAP', 'Streamlit'],
                         demoUrl: 'https://maintenance-predictive-medico.streamlit.app/', codeUrl: 'https://github.com/medcos/energy-data-scientist/tree/main/predictive-maintenance-electrical-grid'
                     },
                     {
-                        id: 'forecast', title: 'Predictive Rollout & Supply Forecast', tag: 'Infrastructure · Forecasting', icon: 'ph-chart-line-up', banner: 'from-amber-700 to-amber-900',
+                        id: 'forecast', title: 'Predictive Rollout & Supply Forecast', tag: 'Infrastructure · Forecasting', icon: 'ph-chart-line-up', banner: 'from-amber-700 to-amber-900', thumb: 'images/projects/forecast.webp',
                         obj: 'A 3-model suite forecasting material needs, construction progress, and delay risk across a multi-site rural electrification rollout — turning weekly field reports into forward-looking planning signals.',
                         actions: ['Baseline-first discipline: a more complex model was kept in only 1 of 4 comparable cases, when the evidence justified it.', 'Delay-risk classifier flags at-risk worksites with 93% detection.', 'Material-forecast error runs roughly 2–3× lower than a no-model baseline.'],
                         stats: [ {value:'93%', label:'delay-risk detection rate'}, {value:'3', label:'ML modules — resources, progress, risk'}, {value:'55', label:'localities across 4 departments'} ],
@@ -541,7 +556,7 @@
                         demoUrl: 'https://energy-data-scientist-mdz2vr9ozqxhey3t5nprkh.streamlit.app/', codeUrl: 'https://github.com/medcos/energy-data-scientist/tree/main/predictive-avancement-projet'
                     },
                     {
-                        id: 'agent', title: 'Jobsite Relaunch Agent', tag: 'Agentic AI · Automation', icon: 'ph-robot', banner: 'from-indigo-600 to-indigo-800',
+                        id: 'agent', title: 'Jobsite Relaunch Agent', tag: 'Agentic AI · Automation', icon: 'ph-robot', banner: 'from-indigo-600 to-indigo-800', thumb: 'images/projects/agent.webp',
                         obj: 'A LangGraph + n8n agent that reads weekly field reports, resolves locality names across inconsistent spellings, and automatically classifies stalled worksites — replacing a manual weekly triage.',
                         actions: ['9-node stateful LangGraph agent with SqliteSaver checkpointing — history persists week over week.', 'n8n workflow orchestrates the agent behind a FastAPI wrapper, validated end-to-end.', 'Public Streamlit demo simulates several weeks of jobsite history on synthetic data.'],
                         stats: [ {value:'9', label:'LangGraph nodes'}, {value:'6', label:'n8n workflow steps'}, {value:'100%', label:'synthetic demo data — no client data exposed'} ],
@@ -549,10 +564,10 @@
                         demoUrl: 'https://energy-data-scientist-kbqch4dr9lgc3aypv3kmgx.streamlit.app/', codeUrl: 'https://github.com/medcos/energy-data-scientist/tree/main/smart-jobsite-relaunch-agent'
                     },
                     {
-                        id: 'electrack', title: 'ElecTrack Pro', tag: 'Platform Engineering · SaaS', icon: 'ph-lightning', banner: 'from-slate-700 to-slate-900',
+                        id: 'electrack', title: 'ElecTrack Pro', tag: 'Platform Engineering · SaaS', icon: 'ph-lightning', banner: 'from-slate-700 to-slate-900', thumb: 'images/projects/electrack.webp', videoUrl: 'videos/electrack-pro-demo.mp4',
                         obj: 'A multi-tenant SaaS platform, built on AppSheet, Google Sheets and Apps Script, for managing field interventions on electrical infrastructure works — currently in production across 55 localities and 4 departments.',
                         actions: ['Normalized multi-project data model with role-based access (Admin, Supervisor, Mission Lead).', 'Full technical and security audit performed, with a prioritized remediation roadmap.', 'Hybrid pricing model designed for commercialization across francophone West Africa.'],
-                        stats: [ {value:'55', label:'localities in production'}, {value:'4', label:'departments covered'}, {value:'3', label:'pricing tiers'} ],
+                        stats: [ {value:'55', label:'localities in production'}, {value:'4', label:'departments covered'}, {value:'16h → 1h', label:'to produce the weekly progress report'} ],
                         stack: ['AppSheet', 'Google Sheets', 'Apps Script'],
                         demoUrl: '', codeUrl: 'https://github.com/medcos/energy-data-scientist/tree/main/electrack-pro'
                     }
@@ -589,12 +604,13 @@
                         { icon: 'ph-layout', color: 'teal', title: 'No-Code / Low-Code', desc: 'AppSheet, Apps Script, Streamlit' }
                     ]
                 },
-                projects: { badge: "Portfolio interactif", title: "Projets Phares", sub: "Des systèmes réels, déployés publiquement — inspirés de programmes d'électrification financés par des bailleurs internationaux en Afrique de l'Ouest, avec des données anonymisées.", lbl_obj: "Le Défi", lbl_stack: "Technologies", lbl_res: "Résultats Clés", lbl_act: "Approche & Impact", demo: "Démo en Ligne", code: "Voir le Code", production: "En Production" },
+                projects: { badge: "Portfolio interactif", title: "Projets Phares", sub: "Des systèmes réels, déployés publiquement — inspirés de programmes d'électrification financés par des bailleurs internationaux en Afrique de l'Ouest, avec des données anonymisées.", lbl_obj: "Le Défi", lbl_stack: "Technologies", lbl_res: "Résultats Clés", lbl_act: "Approche & Impact", demo: "Démo en Ligne", video: "Voir la Démo", code: "Voir le Code", production: "En Production", preview: "Ouvrir la démo", previewAlt: "Capture d'écran de la démo {title}", videoAlt: "Vidéo de démonstration de {title}" },
                 exp: { title: "Parcours Professionnel" },
                 certs: { label: "Certifications", items: ["RNCP Niveau 7 Data Scientist — CentraleSupélec / OpenClassrooms", "Building AI Agents and Agentic Workflows — IBM"] },
                 testimonials: {
-                    title: "Témoignages Clients", sub: "Les témoignages apparaîtront ici au fil des missions réalisées.",
-                    placeholder_title: "Bientôt disponible", placeholder_desc: "Cet espace est réservé aux retours des prochaines missions."
+                    title: "Ma Démarche", sub: "Les témoignages clients apparaîtront ici au fil des missions réalisées.",
+                    quote: "Dix ans sur des chantiers d'électrification m'ont appris une chose : un modèle ne vaut que par le rapport de terrain qui l'alimente. Je construis des outils auxquels les équipes chantier font confiance — parce qu'elles voient pourquoi une prédiction a été faite — et qu'elles utilisent vraiment, semaine après semaine.",
+                    author: "Médico DIOMANDE", role: "Data Scientist Énergie · 10+ ans d'ingénierie en électrification"
                 },
                 contact: {
                     title: "Travaillons Ensemble", sub: "Parlez-moi de votre projet, ou réservez directement un appel.",
@@ -611,15 +627,15 @@
                 ],
                 projects_data: [
                     {
-                        id: 'maintenance', title: 'Maintenance Prédictive Industrielle', tag: 'Énergie · Machine Learning', icon: 'ph-gauge', banner: 'from-teal-700 to-teal-900',
-                        obj: "Un système de classification à deux niveaux qui prédit si une machine industrielle va tomber en panne et, le cas échéant, lequel de trois modes de panne (surchauffe, puissance, surcontrainte) en est la cause racine — pour que les équipes de maintenance corrigent le bon problème au lieu de deviner. Construit sur un jeu de données public de référence.",
+                        id: 'maintenance', title: 'Maintenance Prédictive des Équipements du Réseau Électrique', tag: 'Énergie · Machine Learning', icon: 'ph-gauge', banner: 'from-teal-700 to-teal-900', thumb: 'images/projects/maintenance.webp',
+                        obj: "Un système de classification à deux niveaux qui prédit si un équipement va tomber en panne et, le cas échéant, lequel de trois modes de panne (surchauffe, puissance, surcontrainte) en est la cause racine — pour que les équipes de maintenance corrigent le bon problème au lieu de deviner. Construit sur un jeu de données public de référence.",
                         actions: ["Gradient Boosting calibré sur le compromis rappel/précision pertinent pour le métier, pas sur la seule exactitude.", "Interprétabilité SHAP sur chaque prédiction — chaque mode de panne a sa propre signature physique.", "Déployé sous forme de dashboard Streamlit à 3 pages, consultable directement par l'équipe maintenance."],
                         stats: [ {value:'0,98', label:'AUC-ROC, prédiction de panne'}, {value:'0,94–1,00', label:'F1-score par mode de panne'}, {value:'3', label:'modes de panne prédits, avec seuils propres à chaque mode'} ],
                         stack: ['Python', 'Scikit-learn', 'SHAP', 'Streamlit'],
                         demoUrl: 'https://maintenance-predictive-medico.streamlit.app/', codeUrl: 'https://github.com/medcos/energy-data-scientist/tree/main/predictive-maintenance-electrical-grid'
                     },
                     {
-                        id: 'forecast', title: "Prévision d'Exécution & Approvisionnement", tag: 'Infrastructure · Prévision', icon: 'ph-chart-line-up', banner: 'from-amber-700 to-amber-900',
+                        id: 'forecast', title: "Prévision d'Exécution & Approvisionnement", tag: 'Infrastructure · Prévision', icon: 'ph-chart-line-up', banner: 'from-amber-700 to-amber-900', thumb: 'images/projects/forecast.webp',
                         obj: "Une suite de 3 modèles prévoyant les besoins matériels, l'avancement des travaux et le risque de retard sur un déploiement d'électrification rurale multi-sites — transformant les rapports de terrain hebdomadaires en signaux de planification prédictifs.",
                         actions: ["Discipline « baseline d'abord » : un modèle plus complexe n'a été retenu que dans 1 cas comparable sur 4, quand les résultats le justifiaient.", "Le classificateur de risque de retard détecte 93% des chantiers à risque.", "Erreur de prévision des besoins matériels environ 2 à 3× plus faible qu'une référence sans modèle."],
                         stats: [ {value:'93%', label:'taux de détection du risque de retard'}, {value:'3', label:'modules ML — ressources, avancement, risque'}, {value:'55', label:'localités sur 4 départements'} ],
@@ -627,7 +643,7 @@
                         demoUrl: 'https://energy-data-scientist-mdz2vr9ozqxhey3t5nprkh.streamlit.app/', codeUrl: 'https://github.com/medcos/energy-data-scientist/tree/main/predictive-avancement-projet'
                     },
                     {
-                        id: 'agent', title: 'Agent IA de Relance de Chantier', tag: 'IA Agentique · Automatisation', icon: 'ph-robot', banner: 'from-indigo-600 to-indigo-800',
+                        id: 'agent', title: 'Agent IA de Relance de Chantier', tag: 'IA Agentique · Automatisation', icon: 'ph-robot', banner: 'from-indigo-600 to-indigo-800', thumb: 'images/projects/agent.webp',
                         obj: "Un agent LangGraph + n8n qui lit les rapports de terrain hebdomadaires, résout les noms de localités malgré les variantes orthographiques, et classe automatiquement les chantiers à l'arrêt — remplaçant un tri manuel hebdomadaire.",
                         actions: ["Agent LangGraph à état à 9 nœuds, avec checkpointing SqliteSaver — l'historique persiste semaine après semaine.", "Le workflow n8n orchestre l'agent derrière une API FastAPI, validé de bout en bout.", "Démo Streamlit publique simulant plusieurs semaines d'historique de chantier sur données synthétiques."],
                         stats: [ {value:'9', label:'nœuds LangGraph'}, {value:'6', label:'étapes du workflow n8n'}, {value:'100%', label:'données de démo synthétiques — aucune donnée client exposée'} ],
@@ -635,10 +651,10 @@
                         demoUrl: 'https://energy-data-scientist-kbqch4dr9lgc3aypv3kmgx.streamlit.app/', codeUrl: 'https://github.com/medcos/energy-data-scientist/tree/main/smart-jobsite-relaunch-agent'
                     },
                     {
-                        id: 'electrack', title: 'ElecTrack Pro', tag: 'Ingénierie Plateforme · SaaS', icon: 'ph-lightning', banner: 'from-slate-700 to-slate-900',
+                        id: 'electrack', title: 'ElecTrack Pro', tag: 'Ingénierie Plateforme · SaaS', icon: 'ph-lightning', banner: 'from-slate-700 to-slate-900', thumb: 'images/projects/electrack.webp', videoUrl: 'videos/electrack-pro-demo.mp4',
                         obj: "Une plateforme SaaS multi-tenant, construite sur AppSheet, Google Sheets et Apps Script, pour la gestion des interventions terrain sur des chantiers d'infrastructure électrique — actuellement en production sur 55 localités et 4 départements.",
                         actions: ["Modèle de données multi-projets normalisé, avec accès par rôle (Admin, Superviseur, Chef de Mission).", "Audit technique et sécurité complet réalisé, avec feuille de route de correction priorisée.", "Modèle de tarification hybride conçu pour une commercialisation en Afrique de l'Ouest francophone."],
-                        stats: [ {value:'55', label:'localités en production'}, {value:'4', label:'départements couverts'}, {value:'3', label:'paliers tarifaires'} ],
+                        stats: [ {value:'55', label:'localités en production'}, {value:'4', label:'départements couverts'}, {value:'16 h → 1 h', label:'pour produire le rapport hebdomadaire'} ],
                         stack: ['AppSheet', 'Google Sheets', 'Apps Script'],
                         demoUrl: '', codeUrl: 'https://github.com/medcos/energy-data-scientist/tree/main/electrack-pro'
                     }
@@ -850,14 +866,19 @@
                 card.setAttribute('aria-controls', 'project-detail');
                 card.setAttribute('aria-pressed', 'false');
                 card.innerHTML = `
-                    <span class="flex justify-between items-center mb-1">
-                        <span class="flex items-center gap-2">
-                            <i aria-hidden="true" class="ph ${p.icon} text-teal-600"></i>
-                            <span class="font-bold text-slate-800 group-hover:text-teal-700 transition">${p.title}</span>
+                    <span class="flex items-center gap-3">
+                        ${p.thumb ? `<img class="project-thumb" src="${p.thumb}" alt="" width="72" height="44" loading="lazy" decoding="async">` : ''}
+                        <span class="flex-grow">
+                            <span class="flex justify-between items-center mb-1">
+                                <span class="flex items-center gap-2">
+                                    <i aria-hidden="true" class="ph ${p.icon} text-teal-600"></i>
+                                    <span class="font-bold text-slate-800 group-hover:text-teal-700 transition">${p.title}</span>
+                                </span>
+                                <i aria-hidden="true" class="ph ph-caret-right text-slate-300"></i>
+                            </span>
+                            <span class="block text-xs text-slate-500 font-medium pl-6">${p.tag}</span>
                         </span>
-                        <i aria-hidden="true" class="ph ph-caret-right text-slate-300"></i>
                     </span>
-                    <span class="block text-xs text-slate-500 font-medium pl-6">${p.tag}</span>
                 `;
                 list.appendChild(card);
             });
@@ -930,12 +951,33 @@
             linksContainer.innerHTML = '';
             if (data.demoUrl) {
                 linksContainer.innerHTML += `<a href="${data.demoUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-4 min-h-[44px] bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold rounded-lg transition"><i aria-hidden="true" class="ph ph-arrow-square-out"></i> ${t.demo}</a>`;
+            } else if (data.videoUrl) {
+                linksContainer.innerHTML += `<button type="button" onclick="playProjectVideo()" class="inline-flex items-center gap-1.5 px-4 min-h-[44px] bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold rounded-lg transition"><i aria-hidden="true" class="ph ph-play-circle"></i> ${t.video}</button>`;
             } else {
                 linksContainer.innerHTML += `<span class="inline-flex items-center gap-1.5 px-4 min-h-[44px] bg-slate-100 text-slate-500 text-xs font-bold rounded-lg"><i aria-hidden="true" class="ph ph-check-circle"></i> ${t.production}</span>`;
             }
             if (data.codeUrl) {
                 linksContainer.innerHTML += `<a href="${data.codeUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-4 min-h-[44px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-lg transition"><i aria-hidden="true" class="ph ph-github-logo"></i> ${t.code}</a>`;
             }
+
+            // Preview: inline video when there is one, otherwise a screenshot linking to the live demo
+            const media = document.getElementById('detail-media');
+            media.innerHTML = '';
+            if (data.videoUrl) {
+                media.innerHTML = `<div class="project-media"><video id="project-video" controls preload="none" playsinline poster="${data.thumb}" aria-label="${t.videoAlt.replace('{title}', data.title)}"><source src="${data.videoUrl}" type="video/mp4"></video></div>`;
+            } else if (data.thumb) {
+                const img = `<img src="${data.thumb}" alt="${t.previewAlt.replace('{title}', data.title)}" width="800" height="450" loading="lazy" decoding="async">`;
+                media.innerHTML = data.demoUrl
+                    ? `<a class="project-media" href="${data.demoUrl}" target="_blank" rel="noopener">${img}<span class="project-media-hint" aria-hidden="true">${t.preview} ↗</span></a>`
+                    : `<div class="project-media">${img}</div>`;
+            }
+        }
+
+        function playProjectVideo() {
+            const v = document.getElementById('project-video');
+            if (!v) return;
+            v.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+            v.play();
         }
 
         function renderTimeline() {
@@ -974,16 +1016,20 @@
             const container = document.getElementById('testimonials-grid');
             container.innerHTML = '';
             const t = content[currentLang].testimonials;
-            for (let i = 0; i < 3; i++) {
-                const div = document.createElement('div');
-                div.className = "testimonial-placeholder rounded-xl p-7 bg-white/50 flex flex-col items-center justify-center text-center min-h-[180px]";
-                div.innerHTML = `
-                    <i aria-hidden="true" class="ph ph-quotes text-3xl text-slate-300 mb-3"></i>
-                    <h4 class="text-sm font-bold text-slate-500">${t.placeholder_title}</h4>
-                    <p class="text-xs text-slate-500 mt-1 max-w-[220px]">${t.placeholder_desc}</p>
-                `;
-                container.appendChild(div);
-            }
+            const fig = document.createElement('figure');
+            fig.className = 'approach-quote';
+            fig.innerHTML = `
+                <i aria-hidden="true" class="ph ph-quotes text-3xl text-teal-600"></i>
+                <blockquote class="mt-3"></blockquote>
+                <figcaption></figcaption>
+            `;
+            fig.querySelector('blockquote').textContent = currentLang === 'fr' ? `« ${t.quote} »` : `“${t.quote}”`;
+            const cap = fig.querySelector('figcaption');
+            cap.textContent = t.author;
+            const role = document.createElement('span');
+            role.textContent = t.role;
+            cap.appendChild(role);
+            container.appendChild(fig);
         }
 
         // --- CONTACT HANDLERS ---
